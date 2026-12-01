@@ -1,0 +1,14 @@
+name: tortuosity
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - matplotlib
+  - numpy
+  - scipy
+  - pandas
+  - skimage
+  - networkx
+  - skan
+  - ccma
+  - pyrootmemo
