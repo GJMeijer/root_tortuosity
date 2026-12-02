@@ -14,7 +14,7 @@ polygon_path = 'results/data/root_polygons/'
 df_meta = pd.read_csv(meta_data_path, index_col = 'test_id')
 
 # masked file names
-mask_files = np.array(os.listdir(mask_path))
+mask_files = np.array([p for p in os.listdir(mask_path) if p.endswith('.png')])
 mask_testid, mask_side = zip(*[m.split('_')[1:3] for m in mask_files])
 mask_testid = np.array(mask_testid).astype(int)
 mask_left = np.array([m == 'left' for m in mask_side])

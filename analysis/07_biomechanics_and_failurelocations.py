@@ -324,7 +324,6 @@ axs2[0].set_position([pos[0], pos[1], w1, pos[3]])
 axs2[1].set_position([pos[0] + w1, pos[1], w2, pos[3]])
 axs2[2].set_position([pos[0] + w1 + w2 + spac, pos[1], w1, pos[3]])
 axs2[3].set_position([pos[0] + w1 + w2 + spac + w1, pos[1], w2, pos[3]])
-
 # save figure
 fig2.savefig(plot_path + 'stress_quintiles.pdf', format = 'pdf', bbox_inches='tight')
 
@@ -334,11 +333,11 @@ fig2.savefig(plot_path + 'stress_quintiles.pdf', format = 'pdf', bbox_inches='ti
 
 from scipy.stats import kstest
 kstest_cable = kstest(
-    df_sum.frac_diameter,
+    df_sum.frac_cable,
     'uniform',
     )
 kstest_beam = kstest(
-    df_sum.frac_stress,
+    df_sum.frac_beam,
     'uniform',
     )
 
@@ -385,9 +384,7 @@ axs5[1].set_xlabel(r'Arc length coordinate $s$' + '\nat largest predicted\nfibre
 axs5[2].set_xlabel(r'Arc length coordinate $s$' + '\nat largest initial\nroot curvature [mm]')
 axs5[1].legend(fontsize = 'small', labelspacing = 0.2, borderpad = 0.2, loc = 'lower center')    
 fig5.subplots_adjust(wspace = 0, hspace = 0)
-
 fig5.savefig(plot_path + 'failure_locations.pdf', format = 'pdf', bbox_inches='tight')
-
 
 
 ### AVERAGE BEAM PROPERTIES
@@ -453,124 +450,4 @@ for axi, yi, xlabi, xlimi, axlabi in zip(axs4.flatten(), y, xlab, xlim, axlab):
     axi.set_ylim([0.0, 25])
     axi.set_xlabel(xlabi)
 axs4[0].set_ylabel(r'Tensile strength [MPa]')
-
 fig4.savefig(plot_path + 'tortuosity_strength.pdf', format = 'pdf', bbox_inches='tight')
-
-
-
-
-### TEST
-
-if False:
-    # BIG PLOT OF TENSILE STRENGTH WITH PAPER-IDS
-    # plot
-    fig, axs = plt.subplots(1, 3, sharex = True, sharey = True, figsize = (15, 10))
-    axs[0].set_xlim([1, 7])
-    axs[0].set_ylim([0, 60])
-    axs[0].set_ylabel(r'Tensile strength $t_u$ [MPa]')
-    axs[0].set_xlabel('temp')
-    fig.subplots_adjust(wspace = 0, hspace = 0)
-    for ft, ax, xt, t in zip([ft_1, ft_2, ft_3], axs, xlabs, titles):
-        x = np.linspace(ft.x.min(), ft.x.max(), 251)
-        y = ft.predict(x)
-        confidence = np.array([0.95, 0.50])
-        for c in confidence:
-            x_conf, y_conf_lower, y_conf_upper = ft.calc_prediction_interval(level = c)
-            ax.fill_between(x_conf, y_conf_lower, y_conf_upper, alpha = 0.20, facecolor = cols[1])
-        ax.plot(x, y, c = cols[1], linestyle = '--')
-        #ax.scatter(ft.x, ft.y, c = cols[0], marker = '+', linewidth = 0.8)
-        for x, y, l in zip(ft.x, ft.y, df_sum.paper_id.to_numpy()):
-            ax.text(x, y, l, ha = 'center', va = 'center', alpha = 0.8, size = 8)
-        ax.set_xticks([0, 2, 4, 6])
-        ax.text(
-            0.03, 0.97, 
-            str(r'$t_{u,0}=' + str(round(ft.multiplier, 1)) + ' \\pm ' + str(round(np.sqrt(ft.calc_covariance_matrix()[0,0]), 1)) + '$ MPa'), 
-            ha = 'left', va = 'top', transform = ax.transAxes,
-            c = cols[1],
-            fontsize = 'small'
-            )
-        ax.text(
-            0.03, 0.90, 
-            str(r'$\beta_t=' + str(round(ft.exponent, 2)) + ' \\pm ' + str(round(np.sqrt(ft.calc_covariance_matrix()[1,1]), 2)) + '$'), 
-            ha = 'left', va = 'top', transform = ax.transAxes,
-            c = cols[1],
-            fontsize = 'small'
-            )
-        ax.text(
-            0.03, 0.83, 
-            str(r'$\kappa=' + str(round(ft.shape, 1)) + '$'), 
-            ha = 'left', va = 'top', transform = ax.transAxes,
-            c = cols[1],
-            fontsize = 'small'
-            )
-        ax.text(
-            0.03, 0.76, 
-            str(r'$CV=' + str(round(ft.shape**(-0.5), 3)) + '$'), 
-            ha = 'left', va = 'top', transform = ax.transAxes,
-            c = cols[1],
-            fontsize = 'small'
-            )
-        ax.set_xlabel(xt)
-        ax.set_title(t, size = 'medium')
-
-    
-    tort = df_sum.arclength_mm / df_sum.spanlength_mm
-    k0 = df_sum.k0_max
-    ka = df_sum.k0_avg
-    stre = (df_sum['peak_force_N'] / (0.25 * np.pi * df_sum['diameter_mean_mm']**2)).to_numpy()
-    D = df_sum.diameter_mean_mm
-    frc = df_sum.frac_dim.to_numpy()
-    frc = np.array([i for i in frc])
-    Lr = df_sum.arclength_mm
-    Ls = df_sum.spanlength_mm
-    
-    plt.scatter(tort, stre, c = D)
-    plt.scatter(np.log(tort), np.log(stre), c = D)
-    plt.scatter(k0, stre, c = D)
-    
-    plt.scatter(D, stre, c = k0)
-    
-    import statsmodels.formula.api as smf
-    
-    df_sum['tu'] = df_sum['peak_force_N'] / (0.25 * np.pi * df_sum['diameter_mean_mm']**2)
-    df_sum['logtu'] = np.log(df_sum['tu'])
-    df_sum['logD'] = np.log(df_sum.diameter_mean_mm)
-    df_sum['logLrLs'] = np.log(df_sum.arclength_mm / df_sum.spanlength_mm)
-    df_sum['logk0avg'] = np.log(df_sum.k0_avg)
-    df_sum['logk0max'] = np.log(df_sum.k0_max)
-    df_sum['logfracdim'] = np.log(df_sum.frac_dim.astype(float))
-    model1 = smf.ols(formula = 'logtu ~ logD', data = df_sum).fit()
-    model1.summary()
-    model2 = smf.ols(formula = 'logtu ~ logD + logLrLs', data = df_sum).fit()
-    model2.summary()
-    
-    df_sum['kaD'] = 0.5 * df_sum.k0_avg * df_sum.diameter_mean_mm
-    df_sum['k0D'] = 0.5 * df_sum.k0_max * df_sum.diameter_mean_mm
-    df_sum['kaD2'] = df_sum.k0_avg * df_sum.diameter_mean_mm / df_sum.spanlength_mm
-    df_sum['k0D2'] = df_sum.k0_max * df_sum.diameter_mean_mm / df_sum.spanlength_mm
-    df_sum['k0D3'] = 1.0 - (df_sum.k0_max * df_sum.diameter_mean_mm / df_sum.spanlength_mm)
-    df_sum['lfrc'] = np.log(frc)
-    smf.ols(formula = 'tu ~ kaD + D', data = df_sum).fit().summary()
-    smf.ols(formula = 'tu ~ k0D + D', data = df_sum).fit().summary()
-    smf.ols(formula = 'tu ~ kaD2 + D', data = df_sum).fit().summary()
-    smf.ols(formula = 'tu ~ k0D2  + D', data = df_sum).fit().summary()
-    smf.ols(formula = 'logtu ~ kaD + logD', data = df_sum).fit().summary()
-    
-    plt.scatter(df_sum.logD, df_sum.logtu, c = df_sum.kaD)
-    
-
-
-    model1 = smf.ols(formula = 'logtu ~ logD + logLrLs', data = df_sum).fit()
-    model1.summary()
-    model2 = smf.ols(formula = 'logtu ~ logD + k0_avg', data = df_sum).fit()
-    model2.summary()
-    model3 = smf.ols(formula = 'logtu ~ logD + k0_max', data = df_sum).fit()
-    model3.summary()
-    model4 = smf.ols(formula = 'logtu ~ logD + logfracdim', data = df_sum).fit()
-    model4.summary()
-
-    model2b = smf.ols(formula = 'logtu ~ logD + k0D', data = df_sum).fit()
-    model2b.summary()
-    model3b = smf.ols(formula = 'logtu ~ logD + kaD', data = df_sum).fit()
-    model3b.summary()
-

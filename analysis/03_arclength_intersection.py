@@ -2,7 +2,6 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.stats import linregress
-from scipy.stats import pearsonr
 
 
 # paths and files
@@ -90,6 +89,3 @@ axs[1].text(
 #fig2.colorbar(p2, label= 'Average diameter [mm]')
 fig.tight_layout()
 fig.savefig(fig_path + 'arclength_vs_axisintersection.pdf')
-
-# stats - correlation
-pears = pearsonr(x, y)

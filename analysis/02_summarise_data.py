@@ -59,7 +59,7 @@ for test_id in test_ids:
     stiffness_force.append(y[i_E])
     
     # arc length
-    df_axis = pd.read_csv(axis_path + 'axis_test_' + str(test_id) + '.csv', index_col = 's_id')
+    df_axis = pd.read_csv(axis_path + 'axis_test_' + str(test_id) + '.csv')
     xyz = df_axis[['x_mm', 'y_mm', 'z_mm']].to_numpy()
     D = np.sqrt(df_axis['diameter_y_mm'].to_numpy() * df_axis['diameter_z_mm'].to_numpy())
     shape = Shape3D(xyz, diameter = D)

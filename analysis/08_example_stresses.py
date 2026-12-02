@@ -1,6 +1,4 @@
 import os
-root_path = "X:/Arch&CivilEng/ResearchProjects/GJMeijer/CAER_2025_roots/"
-os.chdir(root_path)
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
